@@ -1,0 +1,57 @@
+name: Build Windows app
+
+# Builds the desktop (Windows) version: no payments and no Writing Manual.
+# Runs on every push to main, or manually from the Actions tab.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the web app (desktop mode)
+        shell: bash
+        env:
+          NUXT_PUBLIC_STORE: desktop
+        run: |
+          npm run generate
+          rm -rf .output/public/manual
+          rm -rf desktop/app
+          cp -r .output/public desktop/app
+
+      - name: Build the Windows programs
+        working-directory: desktop
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder --win --publish never
+
+      - name: Keep the programs as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ServiceGuide-windows
+          path: desktop/dist/*.exe
+
+      - name: Publish on the Releases page
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-${{ github.run_number }}
+          name: Service Guide for Windows ${{ github.run_number }}
+          files: desktop/dist/*.exe

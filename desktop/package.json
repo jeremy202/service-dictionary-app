@@ -1,0 +1,22 @@
+{
+  "name": "service-guide-desktop",
+  "productName": "Service Guide",
+  "version": "1.0.9",
+  "description": "Service Guide: dictionary, abbreviations, honours and awards, symbols and prowords",
+  "author": "Service Guide",
+  "main": "main.js",
+  "private": true,
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.servicedictionary.desktop",
+    "productName": "Service Guide",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "app/**/*"],
+    "win": { "target": [{ "target": "portable", "arch": ["x64"] }, { "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.png" },
+    "portable": { "artifactName": "ServiceGuide-${version}-portable.exe" },
+    "nsis": { "artifactName": "ServiceGuide-${version}-setup.exe", "oneClick": true, "perMachine": false, "shortcutName": "Service Guide" }
+  }
+}

@@ -117,11 +117,14 @@ function start(api: string) {
 }
 
 export function useAccess() {
-  const api = (useRuntimeConfig().public.paymentsApi as string || '').replace(/\/$/, '')
+  const cfg = useRuntimeConfig().public
+  // Desktop build: free, with no payments, trial or daily limit
+  const desktop = cfg.store === 'desktop'
+  const api = desktop ? '' : (cfg.paymentsApi as string || '').replace(/\/$/, '')
   start(api)
 
   const trialEnds = computed(() => firstOpen.value + TRIAL_DAYS * DAY)
-  const inTrial = computed(() => now.value < trialEnds.value)
+  const inTrial = computed(() => !desktop && now.value < trialEnds.value)
   const trialDaysLeft = computed(() => Math.max(0, Math.ceil((trialEnds.value - now.value) / DAY)))
 
   const hasPlan = computed(() => {
@@ -136,7 +139,7 @@ export function useAccess() {
     return Math.max(0, Math.ceil((new Date(e.expiresAt).getTime() - now.value) / DAY))
   })
 
-  const unlimited = computed(() => hasPlan.value || inTrial.value)
+  const unlimited = computed(() => desktop || hasPlan.value || inTrial.value)
   const usedToday = computed(() => (views.value.day === today() ? views.value.count : 0))
   const freeLeftToday = computed(() => Math.max(0, FREE_DAILY_ENTRIES - usedToday.value))
 

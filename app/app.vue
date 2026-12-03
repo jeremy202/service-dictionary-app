@@ -191,6 +191,12 @@ function navTo(v: View) {
 }
 const title = computed(() => ({ browse: 'Service Guide', saved: 'Saved', recent: 'Recent', manual: 'Manual' })[view.value])
 const manual = useManual()
+// Desktop (Windows) build: no payments and no Writing Manual
+const DESKTOP = useRuntimeConfig().public.store === 'desktop'
+const navTabs = computed(() => ([
+  ['browse', 'Home', 'home'], ['saved', 'Saved', 'bookmark'], ['recent', 'Recent', 'clock'],
+  ...(DESKTOP ? [] : [['manual', 'Manual', manual.state.value === 'open' ? 'manual' : 'lock']]),
+] as [View, string, string][]))
 const subtitle = computed(() => ({ browse: '', saved: 'Your bookmarked entries', recent: 'Entries you opened recently', manual: manual.state.value === 'open' ? 'Writing Manual' : 'Restricted · access code required' })[view.value])
 const manualView = ref<{ reading: number } | null>(null)
 
@@ -255,6 +261,7 @@ onBeforeUnmount(() => observer?.disconnect())
           <h1 class="m-0 min-w-0 truncate text-[clamp(17px,5.6vw,22px)] leading-tight font-bold tracking-[-.01em]">{{ title }}</h1>
           <span class="flex-1" />
           <button
+            v-if="!DESKTOP"
             type="button"
             class="flex h-8 flex-none cursor-pointer items-center rounded-full px-3.5 text-[13px] font-semibold whitespace-nowrap transition active:scale-95"
             :class="premiumPill.cls"
@@ -502,7 +509,7 @@ onBeforeUnmount(() => observer?.disconnect())
       aria-label="Sections"
     >
       <button
-        v-for="t in ([['browse', 'Home', 'home'], ['saved', 'Saved', 'bookmark'], ['recent', 'Recent', 'clock'], ['manual', 'Manual', manual.state.value === 'open' ? 'manual' : 'lock']] as const)"
+        v-for="t in navTabs"
         :key="t[0]" type="button"
         class="flex h-15 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 transition-colors"
         :class="view === t[0] ? 'text-accent' : 'text-muted'"
@@ -538,7 +545,7 @@ onBeforeUnmount(() => observer?.disconnect())
 
     <!-- ===== Payment page ===== -->
     <Transition leave-to-class="opacity-0 translate-y-6" leave-active-class="transition duration-200 ease-in">
-      <Paywall v-if="paywall" :reason="paywall" @close="paywall = null" @notify="notify" />
+      <Paywall v-if="paywall && !DESKTOP" :reason="paywall" @close="paywall = null" @notify="notify" />
     </Transition>
 
     <!-- ===== Toast ===== -->
