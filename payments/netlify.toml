@@ -25,3 +25,10 @@
   for = "/store/*"
   [headers.values]
     Access-Control-Allow-Origin = "*"
+
+# Windows app download: always saved as a file
+[[headers]]
+  for = "/download/*"
+  [headers.values]
+    Content-Disposition = "attachment"
+    Content-Type = "application/vnd.microsoft.portable-executable"
